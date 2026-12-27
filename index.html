@@ -19,9 +19,10 @@ main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(340px,1fr)}
 #stage canvas{display:block;touch-action:pan-y;cursor:grab;position:absolute;inset:0}
 #lab{visibility:hidden;position:absolute;inset:0;pointer-events:none}#lab svg{position:absolute;inset:0;width:100%;height:100%}
 #lab span{position:absolute;left:0;top:0;font-size:14px;font-weight:700;white-space:nowrap;background:#fffffff0;padding:1px 8px;border-radius:4px}
-.bar{position:absolute;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px}#views{top:12px}#lay{bottom:12px}
+.bar{position:absolute;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px}#views{top:12px}#lay{bottom:12px;padding-right:112px}
 .bar button,#zoom button{background:#ffffffd9;font-size:14px;padding:0 12px}.bar button[aria-pressed=true]{background:var(--blk);color:#fff;font-weight:700}
 #zoom{position:absolute;right:12px;top:42%;display:grid;gap:6px}#zoom button{width:44px;padding:0;font-size:22px}
+#fs{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}#fs button{background:var(--yel);color:var(--blk);font-size:14px;font-weight:700;padding:0 12px;white-space:nowrap}
 #wait{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
 #pane{padding:20px max(16px,2.4vw) 40px;min-height:100vh}
 .list{display:grid;gap:2px;margin:10px 0 0;padding:0;list-style:none}.list button{width:100%;text-align:left;display:grid;grid-template-columns:14px minmax(0,1fr);gap:12px;align-items:center;padding:8px 10px;line-height:1.4}.list button:hover{background:var(--soft)}
@@ -51,13 +52,16 @@ input[type=range]{width:100%;height:44px;accent-color:#c8402c;margin:0}
 .dv{display:grid;grid-template-columns:5.4em minmax(0,1fr) 2.2em;gap:8px;align-items:center;width:100%;min-height:32px;padding:0;text-align:left;font-size:14px;border-radius:0}.dv:hover{background:#0001}.dv div{position:relative;height:16px;border-left:0}.dv div:before{content:"";position:absolute;left:50%;top:-8px;bottom:-8px;width:1px;background:var(--mut)}.dv i{position:absolute;top:0;bottom:0;border-radius:2px}.dv b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
 #fall{background:var(--yel);color:var(--blk)}.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:16px}.big b{display:block;font-size:clamp(36px,5vw,60px);line-height:1.05;font-weight:900}
 .two{display:grid;grid-template-columns:1fr 1.6fr;gap:40px}#refs{columns:2;column-gap:32px;font-size:14px;padding-left:20px;margin:0}#refs li{break-inside:avoid;margin-bottom:8px}#refs span{color:var(--mut)}
-@media(max-width:900px){html{scroll-padding-top:0}header{position:static}main{grid-template-columns:minmax(0,1fr)}#stage{top:0;height:54vh;min-height:360px;z-index:2}#pane{min-height:50vh}.two,.tri,.big{grid-template-columns:minmax(0,1fr)}.tri p{min-height:0}#zoom{display:none}.bar{flex-wrap:nowrap;overflow-x:auto;left:0;right:0;padding:0 12px}.bar button{flex:none}}
+@media(max-width:900px){#lay{right:110px;padding-right:0}html{scroll-padding-top:0}header{position:static}main{grid-template-columns:minmax(0,1fr)}#stage{top:0;height:54vh;min-height:360px;z-index:2}#pane{min-height:50vh}.two,.tri,.big{grid-template-columns:minmax(0,1fr)}.tri p{min-height:0}#zoom{display:none}.bar{flex-wrap:nowrap;overflow-x:auto;left:0;right:0;padding:0 12px}.bar button{flex:none}}
 @media(max-width:600px){#stage{height:46vh;min-height:310px}#refs{columns:1}nav{width:100%}nav button{flex:1;padding:0 4px}header p{display:none}.cmp,.ctl{grid-template-columns:minmax(0,1fr)}.lev{gap:8px}}
+#stage.full{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;min-height:0;z-index:50}#stage.full canvas{touch-action:none}#stage.full #zoom{display:grid}#stage.full #lay{bottom:64px;right:0;padding-right:12px}
+html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
+@media(max-height:480px){#stage.full #lay{bottom:12px;right:220px;padding-right:0}#stage.full #zoom{top:64px}}
 </style></head><body>
 <header><div><h1>髖關節怎麼把骨盆撐平</h1><p>骨盆是放在兩顆股骨頭上的水平尺，四周的肌肉負責把它拉平</p></div>
 <nav role="tablist" aria-label="學習模式"><button role="tab" data-t="lever">力學</button><button role="tab" data-t="actions">動作</button><button role="tab" data-t="links">搭檔</button><button role="tab" data-t="atlas">肌肉</button><button role="tab" data-t="quiz">測驗</button></nav></header>
 <main><section id="stage" aria-label="髖關節與骨盆 3D 模型"><div id="lab"></div><div id="wait"><p id="wt">正在載入髖部模型…</p></div>
-<div class="bar" id="views"></div><div id="zoom"><button id="zin" aria-label="放大">+</button><button id="zout" aria-label="縮小">−</button></div><div class="bar" id="lay"></div></section>
+<div class="bar" id="views"></div><div id="zoom"><button id="zin" aria-label="放大">+</button><button id="zout" aria-label="縮小">−</button></div><div class="bar" id="lay"></div><div id="fs"><button id="fsp" hidden></button><button id="fsb" aria-pressed="false">全螢幕</button></div></section>
 <section id="pane"></section></main>
 <section class="band" id="arm"><div class="in"><h2>每塊肌肉把骨盆往哪邊拉</h2><p>水平有三個方向。長條是站立時的力臂（mm），直接從這個 3D 模型的肌纖維走向量得，左右兩側取平均；越長，同樣力量的轉動效果越大。點名稱看模型。</p><div class="tri" id="tri"><p>正在計算…</p></div></div></section>
 <section class="band" id="fall"><div class="in"><h2>為什麼值得練</h2><div class="big">

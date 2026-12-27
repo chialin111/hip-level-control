@@ -91,7 +91,7 @@ function rotArms(l){const f=Math.acos(Math.max(-1,Math.min(1,V(0,0,1).transformD
  $('rot').innerHTML=`<p>右髖屈曲 <b>${f.toFixed(0)}°</b></p>`+['pi','oi'].map(k=>{const e=ARM[k+'R'].e,o=V(e[0],e[1],e[2]).applyMatrix4(BM[0]),i=V(e[3],e[4],e[5]).applyMatrix4(BM[6]),m=V(0,0,0).crossVectors(i.clone().sub(H),o.sub(i).normalize()).dot(ax);return dv(IT[k].n,m,45)}).join('')}
 const dv=(n,v,mx,k)=>`<${k?`button data-m="${k}"`:'div'} class="dv"><span>${n}</span><div><i style="${v>0?'left:50%':'right:50%'};width:${Math.min(50,Math.abs(v)/mx*50)}%;background:${v>0?'#c8402c':'#1f6fb2'}"></i></div><b>${Math.abs(v).toFixed(0)}</b></${k?'button':'div'}>`;
 const tmp=V(0,0,0);
-function place(){const Wd=$('stage').clientWidth,H=$('stage').clientHeight,sp=$('lab').querySelectorAll('span'),sm=Wd<700,top=62,bot=H-(sm?62:66),used=[];let ln='';
+function place(){const Wd=$('stage').clientWidth,H=$('stage').clientHeight,sp=$('lab').querySelectorAll('span'),sm=Wd<700,top=62,bot=H-(full&&H>480?118:sm?62:66),used=[];let ln='';
  const pts=labels.map((x,i)=>{if(x.p){const p=x.p();if(!p)return{i,x:0,y:0};tmp.copy(p)}else{if(tab==='actions'){const l=G[x.k+'L'],q=G[x.k+'R'],d=q.own.uAct.value-l.own.uAct.value;if(d>.15)x.o=q;else if(d<-.15)x.o=l}const r=V(0,0,0);for(let j=0;j<3;j++)if(x.o.ab[1][j])r.addScaledVector(tmp.copy(x.o.an).applyMatrix4(BM[x.o.ab[0][j]]),x.o.ab[1][j]);tmp.copy(r)}tmp.project(cam);return{i,x:(tmp.x+1)/2*Wd,y:(1-tmp.y)/2*H}}).sort((a,b)=>a.y-b.y);
  const mid=pts.length?pts.reduce((s,p)=>s+p.x,0)/pts.length:0;
  pts.forEach(p=>{const s=sp[p.i],w=s.offsetWidth,right=pts.length>1?p.x>=mid:p.x<Wd/2;let x=right?Math.min(Wd-w-($('zoom').offsetWidth?64:8),p.x+Wd*.13):Math.max(8,p.x-Wd*.13-w),y=Math.min(bot-28,Math.max(top,p.y-12));
@@ -103,7 +103,17 @@ function loop(n){requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000
  if(tab==='actions'&&act&&playing){T=(T+dt/8)%1;const r=$('time');if(r)r.value=T*1000}step();
  if(fly){const q=Math.min(1,(n-fly.t0)/900),e=q*q*(3-2*q),a=fly.p0.clone().sub(fly.q0),b=fly.p.clone().sub(fly.t),tt=fly.q0.clone().lerp(fly.t,e),r=a.length()+(b.length()-a.length())*e,dir=a.normalize().lerp(b.normalize(),e);if(dir.length()<.15)dir.x+=.4;cam.position.copy(tt).add(dir.normalize().multiplyScalar(r));ctl.target.copy(tt);if(q===1)fly=null}
  ctl.update();R.render(scene,cam);place();if($('wait')){$('wait').remove();$('lab').style.visibility='visible'}}
-function size(){const s=$('stage');R.setSize(s.clientWidth,s.clientHeight);cam.aspect=s.clientWidth/s.clientHeight;cam.updateProjectionMatrix()}
+function size(){const s=$('stage'),a=s.clientWidth/s.clientHeight,turn=ready&&Math.abs(Math.log(a/cam.aspect))>.25;R.setSize(s.clientWidth,s.clientHeight);cam.aspect=a;cam.updateProjectionMatrix();if(turn)view(curV)}
+// 全螢幕：先鋪滿頁面（iPhone 也可用），支援時再用瀏覽器的原生全螢幕
+let full=false;
+function setFull(on){if(on===full)return;full=on;const s=$('stage');s.classList.toggle('full',on);document.documentElement.classList.toggle('lock',on);
+ document.querySelectorAll('header,#pane,.band').forEach(e=>e.inert=on);$('fsb').textContent=on?'離開全螢幕':'全螢幕';$('fsb').setAttribute('aria-pressed',on);if(ctl)ctl.enableZoom=ctl.enablePan=on;fsPlay();
+ if(on){const f=s.requestFullscreen||s.webkitRequestFullscreen;if(f)try{Promise.resolve(f.call(s)).catch(()=>{})}catch(e){}}
+ else if(document.fullscreenElement||document.webkitFullscreenElement)try{Promise.resolve((document.exitFullscreen||document.webkitExitFullscreen).call(document)).catch(()=>{})}catch(e){}}
+function fsPlay(){$('fsp').hidden=!(full&&tab==='actions'&&act);$('fsp').textContent=playing?'暫停':'播放'}
+$('fsb').onclick=()=>setFull(!full);$('fsp').onclick=()=>{playing=!playing;if($('pp'))$('pp').textContent=playing?'暫停':'播放';fsPlay()};
+for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement)setFull(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')setFull(false)});
 function init(D){
  R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.outputEncoding=THREE.sRGBEncoding;$('stage').prepend(R.domElement);
  scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(32,1,20,12000);cam.up.set(0,0,1);cam.position.set(400,-1700,1000);
@@ -116,10 +126,10 @@ function init(D){
  stepB=new THREE.Mesh(new THREE.BoxGeometry(150,330,130),wood);stepB.position.set(110,-110,-79);
  armG=[0,1].map(()=>new THREE.Mesh(new THREE.CylinderGeometry(24,30,1,18).translate(0,.5,0),gry));cane=new THREE.Mesh(new THREE.CylinderGeometry(9,9,1,14).translate(0,.5,0),new THREE.MeshStandardMaterial({color:0x5b3a1e}));bag=new THREE.Mesh(new THREE.BoxGeometry(80,200,190),new THREE.MeshStandardMaterial({color:0x3f6f8f,roughness:.8}));
  scene.add(gv,ball,grid,stepB,...armG,cane,bag);
- ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableZoom=false;ctl.enablePan=false;ctl.enableDamping=!still;const lt=()=>k.position.copy(cam.position).sub(ctl.target).add(V(400,0,900));ctl.addEventListener('change',lt);lt();ctl.addEventListener('start',()=>fly=null);
+ ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableZoom=false;ctl.enablePan=false;ctl.enableDamping=!still;ctl.minDistance=180;ctl.maxDistance=6500;if(full)ctl.enableZoom=ctl.enablePan=true;const lt=()=>k.position.copy(cam.position).sub(ctl.target).add(V(400,0,900));ctl.addEventListener('change',lt);lt();ctl.addEventListener('start',()=>fly=null);
  const ro=new ResizeObserver(size);ro.observe($('stage'));size();new IntersectionObserver(e=>seen=e[0].isIntersecting).observe($('stage'));
  const z=f=>{fly=null;const d=cam.position.clone().sub(ctl.target);if(f<1&&d.length()>180||f>1&&d.length()<5000)cam.position.copy(ctl.target).add(d.multiplyScalar(f))};$('zin').onclick=()=>z(.8);$('zout').onclick=()=>z(1.25);
- R.domElement.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();z(e.deltaY>0?1.06:.94)}},{passive:false});
+ R.domElement.addEventListener('wheel',e=>{if(!full&&(e.ctrlKey||e.metaKey)){e.preventDefault();z(e.deltaY>0?1.06:.94)}},{passive:false});
  let dn;R.domElement.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
  R.domElement.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6||!['links','atlas'].includes(tab))return;const b=R.domElement.getBoundingClientRect(),rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);
   const h=rc.intersectObjects(Object.values(G).filter(o=>o.mesh.visible&&o.w!=='bone').map(o=>o.mesh))[0];if(h){mus=G[h.object.name].w;tab='atlas';link=null;draw();apply()}});
