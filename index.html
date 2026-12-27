@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>髖關節水平控制</title>
+<meta name="claude:search" content="髖關節如何讓骨盆保持水平的 3D 肌肉互動教學工具。可調整軀幹側傾、骨盆角度、拐杖與手提重物，即時看外展肌與關節受力；另有八個動作、九組肌肉搭檔、肌肉圖譜與測驗。黃色水平尺風格，淺色舞台上是紅色肌肉與骨骼，類似生物力學互動圖譜 (interactive 3D hip biomechanics and pelvic balance lab)。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171816);--ink:light-dark(#191a17,#f1f1ea);--mut:light-dark(#5a5c53,#b4b6a9);--line:light-dark(#d9dacf,#3b3d35);--soft:light-dark(#f4f4ec,#23251f);--red:light-dark(#b32a18,#ff8b73);--yel:#f5c800;--blk:#191a17}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:100px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;padding:0 14px;border-radius:6px}
+:focus-visible{outline:3px solid #1f6fb2;outline-offset:2px}
+h1{font-size:clamp(26px,3vw,38px);line-height:1.1;margin:0;font-weight:900}h2{font-size:24px;line-height:1.3;margin:0 0 6px;font-weight:900}h3{font-size:16px;margin:18px 0 2px;font-weight:700}p{margin:0 0 10px;max-width:42em}a{color:inherit;text-underline-offset:3px}
+header{position:sticky;top:0;z-index:5;min-height:92px;background:var(--yel);color:var(--blk);padding:14px max(16px,3vw);display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between}
+header p{margin:4px 0 0;font-size:15px}
+nav{display:flex;gap:4px}nav button[aria-selected=true]{background:var(--blk);color:#fff;font-weight:700}
+main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(340px,1fr)}
+#stage{position:sticky;top:92px;height:calc(100vh - 92px);min-height:440px;background:radial-gradient(circle at 50% 45%,#eef1ee,#c3ccc8 75%,#adb8b4);color:var(--blk);overflow:hidden}
+#stage canvas{display:block;touch-action:pan-y;cursor:grab;position:absolute;inset:0}
+#lab{visibility:hidden;position:absolute;inset:0;pointer-events:none}#lab svg{position:absolute;inset:0;width:100%;height:100%}
+#lab span{position:absolute;left:0;top:0;font-size:14px;font-weight:700;white-space:nowrap;background:#fffffff0;padding:1px 8px;border-radius:4px}
+.bar{position:absolute;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px}#views{top:12px}#lay{bottom:12px}
+.bar button,#zoom button{background:#ffffffd9;font-size:14px;padding:0 12px}.bar button[aria-pressed=true]{background:var(--blk);color:#fff;font-weight:700}
+#zoom{position:absolute;right:12px;top:42%;display:grid;gap:6px}#zoom button{width:44px;padding:0;font-size:22px}
+#wait{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+#pane{padding:20px max(16px,2.4vw) 40px;min-height:100vh}
+.list{display:grid;gap:2px;margin:10px 0 0;padding:0;list-style:none}.list button{width:100%;text-align:left;display:grid;grid-template-columns:14px minmax(0,1fr);gap:12px;align-items:center;padding:8px 10px;line-height:1.4}.list button:hover{background:var(--soft)}
+.list i,.tag i{width:14px;height:14px;border-radius:50%;border:1px solid #0004}.list small{display:block;color:var(--mut);font-size:13px}
+.back{padding:0;color:var(--red);font-weight:700}.tag{display:inline-flex;align-items:center;gap:7px;font-size:14px;margin:0 14px 4px 0;color:var(--mut)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}.cmp div{border-top:3px solid var(--line);padding-top:8px}.cmp div+div{border-color:var(--red)}.cmp h3{margin-top:0}
+.use{background:var(--soft);padding:12px 16px;border-radius:6px;margin:12px 0}.use h3{margin-top:0}.use p{margin:0}
+.src{font-size:14px;color:var(--mut);padding-left:18px;margin:4px 0}.src li{margin:3px 0}
+dl{display:grid;grid-template-columns:5em minmax(0,1fr);gap:6px 12px;margin:14px 0}dt{color:var(--mut)}dd{margin:0}
+.play{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin:14px 0 6px}.pri,.play button{background:var(--yel);color:var(--blk);font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:#c8402c;margin:0}
+.ph{list-style:none;margin:8px 0;padding:0}.ph li{padding:8px 12px;border-radius:6px;color:var(--mut)}.ph li.on{color:var(--ink);background:var(--soft)}.ph b{display:block}
+.act{min-height:54px;font-size:15px}.act b{color:var(--red)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;background:var(--soft);border-radius:8px;padding:4px}.seg button{min-height:40px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.lev{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}.lev span{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:14px}
+.tube{position:relative;height:26px;border-radius:13px;background:#d8ec6a;border:2px solid #6f7f16;overflow:hidden}.tube:before,.tube:after{content:"";position:absolute;top:0;bottom:0;width:2px;background:#3f4a08;left:calc(50% - 17px)}.tube:after{left:calc(50% + 15px)}
+.tube i{position:absolute;top:2px;width:26px;height:18px;border-radius:50%;background:#fbffe0;border:1px solid #6f7f16;left:calc(50% - 13px)}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.pre button{background:var(--soft);min-height:44px}.pre button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fb{display:grid;gap:12px;margin:14px 0}.fb>div>span{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.fb b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums}.fb small{color:var(--mut);font-size:14px}
+.fb .tr{position:relative;height:24px;background:var(--soft);border-radius:3px}.fb .tr i{position:absolute;inset:0 auto 0 0;border-radius:3px}.fb .tr u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.ctl{display:grid;gap:4px 20px;grid-template-columns:1fr 1fr;margin:10px 0}.ctl label span{display:flex;justify-content:space-between;gap:8px;font-size:15px}.ctl label b{font-variant-numeric:tabular-nums}
+.ver{font-weight:700;margin:4px 0 10px;min-height:1.65em}
+.opt{display:grid;gap:8px;margin:14px 0}.opt button{border:2px solid var(--line);text-align:left;padding:8px 14px}.opt .ok{border-color:#1f8f6b;background:#1f8f6b22;font-weight:700}.opt .no{border-color:var(--red);background:#c8402c22}
+.band{padding:48px max(16px,5vw)}.in{max-width:1240px;margin:auto}#arm{background:var(--soft)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:18px}.tri h3{font-size:20px;margin:0}.tri p{font-size:15px;min-height:3.3em}
+.ax{display:flex;justify-content:space-between;font-size:14px;font-weight:700;border-bottom:2px solid var(--ink)}
+.dv{display:grid;grid-template-columns:5.4em minmax(0,1fr) 2.2em;gap:8px;align-items:center;width:100%;min-height:32px;padding:0;text-align:left;font-size:14px;border-radius:0}.dv:hover{background:#0001}.dv div{position:relative;height:16px;border-left:0}.dv div:before{content:"";position:absolute;left:50%;top:-8px;bottom:-8px;width:1px;background:var(--mut)}.dv i{position:absolute;top:0;bottom:0;border-radius:2px}.dv b{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+#fall{background:var(--yel);color:var(--blk)}.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:16px}.big b{display:block;font-size:clamp(36px,5vw,60px);line-height:1.05;font-weight:900}
+.two{display:grid;grid-template-columns:1fr 1.6fr;gap:40px}#refs{columns:2;column-gap:32px;font-size:14px;padding-left:20px;margin:0}#refs li{break-inside:avoid;margin-bottom:8px}#refs span{color:var(--mut)}
+@media(max-width:900px){html{scroll-padding-top:0}header{position:static}main{grid-template-columns:minmax(0,1fr)}#stage{top:0;height:54vh;min-height:360px;z-index:2}#pane{min-height:50vh}.two,.tri,.big{grid-template-columns:minmax(0,1fr)}.tri p{min-height:0}#zoom{display:none}.bar{flex-wrap:nowrap;overflow-x:auto;left:0;right:0;padding:0 12px}.bar button{flex:none}}
+@media(max-width:600px){#stage{height:46vh;min-height:310px}#refs{columns:1}nav{width:100%}nav button{flex:1;padding:0 4px}header p{display:none}.cmp,.ctl{grid-template-columns:minmax(0,1fr)}.lev{gap:8px}}
+</style></head><body>
+<header><div><h1>髖關節怎麼把骨盆撐平</h1><p>骨盆是放在兩顆股骨頭上的水平尺，四周的肌肉負責把它拉平</p></div>
+<nav role="tablist" aria-label="學習模式"><button role="tab" data-t="lever">力學</button><button role="tab" data-t="actions">動作</button><button role="tab" data-t="links">搭檔</button><button role="tab" data-t="atlas">肌肉</button><button role="tab" data-t="quiz">測驗</button></nav></header>
+<main><section id="stage" aria-label="髖關節與骨盆 3D 模型"><div id="lab"></div><div id="wait"><p id="wt">正在載入髖部模型…</p></div>
+<div class="bar" id="views"></div><div id="zoom"><button id="zin" aria-label="放大">+</button><button id="zout" aria-label="縮小">−</button></div><div class="bar" id="lay"></div></section>
+<section id="pane"></section></main>
+<section class="band" id="arm"><div class="in"><h2>每塊肌肉把骨盆往哪邊拉</h2><p>水平有三個方向。長條是站立時的力臂（mm），直接從這個 3D 模型的肌纖維走向量得，左右兩側取平均；越長，同樣力量的轉動效果越大。點名稱看模型。</p><div class="tri" id="tri"><p>正在計算…</p></div></div></section>
+<section class="band" id="fall"><div class="in"><h2>為什麼值得練</h2><div class="big">
+<div><b>−16.5%</b>65 歲以上 952 人，追蹤中位數 11.5 年。髖外展肌力（依腿部瘦肉量校正）每多 1 N/kg，跌倒受傷的風險低 16.5%。屈髖肌力則沒有顯著關聯。這是觀察性研究，不能證明因果（<a href="https://doi.org/10.1002/jcsm.70280">Yosef 等，2026</a>）。</div>
+<div><b>5 區</b>骨盆上提與下放的各種變化式，能讓臀中肌三區與臀小肌兩區都達到高活動度（<a href="https://doi.org/10.26603/ijspt20200856">Moore 等，2020</a>）。</div>
+<div><b>r &lt; 0.35</b>高齡者的外展肌最大肌力與側向推擾反應沒有顯著相關，只有出力速度的指標在小擾動時相關。力量之外，速度可能也重要（<a href="https://doi.org/10.1016/j.gaitpost.2020.11.010">Kozinc 等，2022</a>）。</div></div></div></section>
+<section class="band"><div class="in two"><div><h2>使用前請知道</h2>
+<p><b>肌肉與骨骼</b>取自 BodyParts3D 的人體重建網格，屬一名成年男性，左右兩側都是原始資料。關節囊、韌帶、神經與血管未顯示；股二頭肌短頭不跨過髖關節，也未列出。</p>
+<p><b>力學頁</b>是單腳靜止站立的簡化計算：只算左右方向，並假設外展肌是唯一出力的肌群。模型站直時的關節壓力約為體重的 3 倍，高於植入物實測的 2.38 倍以下，所以請比較「變多或變少」，不要採用絕對數值，也不可用於個別病人。</p>
+<p><b>示意部分</b>包括手臂、拐杖、提袋、肌肉發紅程度與動作幅度。肌肉形變是依附著點內插，不是活體影像。</p>
+<p><b>證據強度</b>是依研究設計與一致性所作的教學歸納。文獻依 PubMed 摘要整理，未逐篇查閱全文，教學或臨床引用前請核對原文。</p>
+<p>模型：BodyParts3D, © 2008 ライフサイエンス統合データベースセンター，<a href="https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en">CC BY-SA 2.1 日本</a>。已減面並加上關節動作；本頁模型依相同授權分享。</p></div>
+<div><h2>參考文獻</h2><p>除圖譜外，均檢索自 PubMed（2026 年 12 月）。</p><ol id="refs"></ol></div></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="data.js"></script>
+<script src="body.js"></script>
+<script src="app.js"></script>
+</body></html>
